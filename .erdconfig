@@ -1,0 +1,16 @@
+attributes:
+  - content
+  - foreign_keys
+  - timestamps
+  - inheritance
+
+disconnected: true
+filetype: png
+filename: doc/ERD
+title: Ledgit Database ERD
+orientation: horizontal
+markup: true
+indirect: true
+polymorphism: true
+inheritance: true
+

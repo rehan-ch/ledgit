@@ -1,0 +1,121 @@
+<div class="space-y-6">
+  <div class="flex justify-between items-center">
+    <h1 class="text-3xl font-bold text-gray-900 dark:text-white">Financial Reports</h1>
+    <div class="flex space-x-3">
+      <%= link_to "Export PDF", export_pdf_reports_path(year: @year, format: :pdf), class: "px-4 py-2 bg-red-600 text-white rounded-md hover:bg-red-700" %>
+      <%= link_to "Export CSV", export_csv_reports_path, class: "px-4 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700" %>
+    </div>
+  </div>
+
+  <!-- Summary Cards -->
+  <div class="grid grid-cols-1 md:grid-cols-4 gap-6">
+    <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-6">
+      <p class="text-sm font-medium text-gray-500 dark:text-gray-400">Total Income</p>
+      <p class="text-2xl font-semibold text-green-600 dark:text-green-400 mt-2">₹<%= number_with_delimiter(@total_income) %></p>
+    </div>
+    <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-6">
+      <p class="text-sm font-medium text-gray-500 dark:text-gray-400">Total Expense</p>
+      <p class="text-2xl font-semibold text-red-600 dark:text-red-400 mt-2">₹<%= number_with_delimiter(@total_expense) %></p>
+    </div>
+    <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-6">
+      <p class="text-sm font-medium text-gray-500 dark:text-gray-400">Net Loan</p>
+      <p class="text-2xl font-semibold <%= @net_loan >= 0 ? 'text-orange-600 dark:text-orange-400' : 'text-green-600 dark:text-green-400' %> mt-2">
+        ₹<%= number_with_delimiter(@net_loan) %>
+      </p>
+      <p class="text-xs text-gray-500 dark:text-gray-400 mt-1">
+        Taken: ₹<%= number_with_delimiter(@total_loan_taken) %> | Returned: ₹<%= number_with_delimiter(@total_loan_returned) %>
+      </p>
+    </div>
+    <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-6">
+      <p class="text-sm font-medium text-gray-500 dark:text-gray-400">Current Holding</p>
+      <p class="text-2xl font-semibold <%= @current_holding >= 0 ? 'text-green-600 dark:text-green-400' : 'text-red-600 dark:text-red-400' %> mt-2">
+        ₹<%= number_with_delimiter(@current_holding) %>
+      </p>
+    </div>
+  </div>
+
+  <!-- Year Selector -->
+  <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-6">
+    <%= form_with url: reports_path, method: :get, local: true, class: "flex space-x-3" do |f| %>
+      <%= f.number_field :year, value: @year, min: 2000, max: 2100, class: "rounded-md border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-white shadow-sm focus:border-blue-500 focus:ring-blue-500" %>
+      <%= f.submit "View Report", class: "px-4 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700" %>
+    <% end %>
+  </div>
+
+  <!-- Charts -->
+  <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+    <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-6">
+      <h2 class="text-xl font-semibold text-gray-900 dark:text-white mb-4">Monthly Income vs Expense</h2>
+      <%= line_chart [
+        { name: "Income", data: @monthly_income_chart },
+        { name: "Expense", data: @monthly_expense_chart }
+      ], colors: ["#10b981", "#ef4444"], library: { backgroundColor: "transparent" } %>
+    </div>
+
+    <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-6">
+      <h2 class="text-xl font-semibold text-gray-900 dark:text-white mb-4">Monthly Loans</h2>
+      <%= column_chart @monthly_loan_chart, colors: ["#f97316", "#22c55e"], library: { backgroundColor: "transparent" } %>
+    </div>
+  </div>
+
+  <!-- Monthly Summary Table -->
+  <div class="bg-white dark:bg-gray-800 rounded-lg shadow overflow-hidden">
+    <div class="px-6 py-4 border-b border-gray-200 dark:border-gray-700">
+      <h2 class="text-xl font-semibold text-gray-900 dark:text-white">Monthly Summary for <%= @year %></h2>
+    </div>
+    <div class="overflow-x-auto">
+      <table class="min-w-full divide-y divide-gray-200 dark:divide-gray-700">
+        <thead class="bg-gray-50 dark:bg-gray-700">
+          <tr>
+            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">Month</th>
+            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">Income</th>
+            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">Expense</th>
+            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">Loan Taken</th>
+            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">Loan Returned</th>
+            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">Net</th>
+            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">Balance</th>
+          </tr>
+        </thead>
+        <tbody class="bg-white dark:bg-gray-800 divide-y divide-gray-200 dark:divide-gray-700">
+          <% @monthly_totals.each do |month_num, data| %>
+            <tr>
+              <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900 dark:text-white"><%= data[:month] %></td>
+              <td class="px-6 py-4 whitespace-nowrap text-sm text-green-600 dark:text-green-400">₹<%= number_with_delimiter(data[:total_income]) %></td>
+              <td class="px-6 py-4 whitespace-nowrap text-sm text-red-600 dark:text-red-400">₹<%= number_with_delimiter(data[:total_expense]) %></td>
+              <td class="px-6 py-4 whitespace-nowrap text-sm text-orange-600 dark:text-orange-400">₹<%= number_with_delimiter(data[:loan_taken]) %></td>
+              <td class="px-6 py-4 whitespace-nowrap text-sm text-blue-600 dark:text-blue-400">₹<%= number_with_delimiter(data[:loan_returned]) %></td>
+              <td class="px-6 py-4 whitespace-nowrap text-sm font-medium <%= (data[:total_income] - data[:total_expense] - data[:net_loan]) >= 0 ? 'text-green-600 dark:text-green-400' : 'text-red-600 dark:text-red-400' %>">
+                ₹<%= number_with_delimiter(data[:total_income] - data[:total_expense] - data[:net_loan]) %>
+              </td>
+              <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900 dark:text-white">₹<%= number_with_delimiter(data[:closing_balance]) %></td>
+            </tr>
+          <% end %>
+        </tbody>
+        <tfoot class="bg-gray-50 dark:bg-gray-700">
+          <tr>
+            <td class="px-6 py-4 whitespace-nowrap text-sm font-bold text-gray-900 dark:text-white">Total</td>
+            <td class="px-6 py-4 whitespace-nowrap text-sm font-bold text-green-600 dark:text-green-400">
+              ₹<%= number_with_delimiter(@monthly_totals.sum { |_, d| d[:total_income] }) %>
+            </td>
+            <td class="px-6 py-4 whitespace-nowrap text-sm font-bold text-red-600 dark:text-red-400">
+              ₹<%= number_with_delimiter(@monthly_totals.sum { |_, d| d[:total_expense] }) %>
+            </td>
+            <td class="px-6 py-4 whitespace-nowrap text-sm font-bold text-orange-600 dark:text-orange-400">
+              ₹<%= number_with_delimiter(@monthly_totals.sum { |_, d| d[:loan_taken] }) %>
+            </td>
+            <td class="px-6 py-4 whitespace-nowrap text-sm font-bold text-blue-600 dark:text-blue-400">
+              ₹<%= number_with_delimiter(@monthly_totals.sum { |_, d| d[:loan_returned] }) %>
+            </td>
+            <td class="px-6 py-4 whitespace-nowrap text-sm font-bold <%= (@total_income - @total_expense - @net_loan) >= 0 ? 'text-green-600 dark:text-green-400' : 'text-red-600 dark:text-red-400' %>">
+              ₹<%= number_with_delimiter(@total_income - @total_expense - @net_loan) %>
+            </td>
+            <td class="px-6 py-4 whitespace-nowrap text-sm font-bold text-gray-900 dark:text-white">
+              ₹<%= number_with_delimiter(@monthly_totals.values.last[:closing_balance]) if @monthly_totals.any? %>
+            </td>
+          </tr>
+        </tfoot>
+      </table>
+    </div>
+  </div>
+</div>
+

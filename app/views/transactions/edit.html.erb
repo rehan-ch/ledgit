@@ -1,0 +1,54 @@
+<div class="max-w-2xl mx-auto">
+  <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-6">
+    <h1 class="text-2xl font-bold text-gray-900 dark:text-white mb-6">Edit Transaction</h1>
+
+    <%= form_with model: @transaction, local: true, class: "space-y-6" do |f| %>
+      <% if @transaction.errors.any? %>
+        <div class="bg-red-100 dark:bg-red-900 border border-red-400 dark:border-red-600 text-red-700 dark:text-red-200 px-4 py-3 rounded">
+          <ul>
+            <% @transaction.errors.full_messages.each do |message| %>
+              <li><%= message %></li>
+            <% end %>
+          </ul>
+        </div>
+      <% end %>
+
+      <div>
+        <%= f.label :date, class: "block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2" %>
+        <%= f.date_field :date, class: "w-full rounded-md border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-white shadow-sm focus:border-blue-500 focus:ring-blue-500" %>
+      </div>
+
+      <div>
+        <%= f.label :transaction_type, class: "block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2" %>
+        <%= f.select :transaction_type, options_for_select([
+          ['Income', 'income'],
+          ['Expense', 'expense'],
+          ['Loan Taken', 'loan_taken'],
+          ['Loan Returned', 'loan_returned']
+        ], @transaction.transaction_type), {}, { class: "w-full rounded-md border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-white shadow-sm focus:border-blue-500 focus:ring-blue-500" } %>
+      </div>
+
+      <div>
+        <%= f.label :amount, class: "block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2" %>
+        <%= f.number_field :amount, step: 0.01, class: "w-full rounded-md border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-white shadow-sm focus:border-blue-500 focus:ring-blue-500" %>
+      </div>
+
+      <div>
+        <%= f.label :description, class: "block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2" %>
+        <%= f.text_area :description, rows: 3, class: "w-full rounded-md border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-white shadow-sm focus:border-blue-500 focus:ring-blue-500" %>
+      </div>
+
+      <% if current_user.admin? %>
+        <div>
+          <%= f.label :user_id, "User", class: "block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2" %>
+          <%= f.select :user_id, options_from_collection_for_select(@users, :id, :name, @transaction.user_id), {}, { class: "w-full rounded-md border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-white shadow-sm focus:border-blue-500 focus:ring-blue-500" } %>
+        </div>
+      <% end %>
+
+      <div class="flex space-x-3">
+        <%= f.submit "Update Transaction", class: "px-4 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700" %>
+        <%= link_to "Cancel", transactions_path, class: "px-4 py-2 bg-gray-600 text-white rounded-md hover:bg-gray-700" %>
+      </div>
+    <% end %>
+  </div>
+</div>

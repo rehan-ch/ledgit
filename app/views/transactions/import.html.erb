@@ -1,0 +1,30 @@
+<div class="max-w-2xl mx-auto">
+  <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-6">
+    <h1 class="text-2xl font-bold text-gray-900 dark:text-white mb-6">Import Transactions from CSV</h1>
+
+    <div class="mb-6 p-4 bg-blue-50 dark:bg-blue-900 rounded-lg">
+      <h3 class="font-semibold text-blue-900 dark:text-blue-100 mb-2">CSV Format:</h3>
+      <p class="text-sm text-blue-800 dark:text-blue-200 mb-2">Your CSV file should have the following columns:</p>
+      <ul class="list-disc list-inside text-sm text-blue-800 dark:text-blue-200 space-y-1">
+        <li>Date (YYYY-MM-DD format)</li>
+        <li>Type (income or expense)</li>
+        <li>Amount (decimal number)</li>
+        <li>Description (text)</li>
+        <li>Person (person name, or N/A if none)</li>
+      </ul>
+    </div>
+
+    <%= form_with url: upload_transactions_path, method: :post, local: true, multipart: true, class: "space-y-6" do |f| %>
+      <div>
+        <%= f.label :file, "CSV File", class: "block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2" %>
+        <%= f.file_field :file, accept: ".csv", class: "w-full rounded-md border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-white shadow-sm focus:border-blue-500 focus:ring-blue-500" %>
+      </div>
+
+      <div class="flex space-x-3">
+        <%= f.submit "Upload and Import", class: "px-4 py-2 bg-green-600 text-white rounded-md hover:bg-green-700" %>
+        <%= link_to "Cancel", transactions_path, class: "px-4 py-2 bg-gray-600 text-white rounded-md hover:bg-gray-700" %>
+      </div>
+    <% end %>
+  </div>
+</div>
+
