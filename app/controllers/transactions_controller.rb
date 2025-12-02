@@ -2,8 +2,8 @@ class TransactionsController < ApplicationController
   before_action :set_transaction, only: [:show, :edit, :update, :destroy]
   
   def index
-    # Admins can see all transactions, regular users only their own
-    @transactions = current_user.admin? ? Transaction.includes(:user) : current_user.transactions.includes(:user)
+    # Use scope based on admin mode
+    @transactions = get_transactions_scope.includes(:user)
     
     # Filters
     @transactions = @transactions.where(transaction_type: params[:type]) if params[:type].present?
@@ -34,35 +34,46 @@ class TransactionsController < ApplicationController
   end
   
   def new
-    @transaction = current_user.transactions.build(date: Date.today)
-    @users = current_user.admin? ? User.order(:name) : [current_user]
+    # In admin mode, admins can create for any user. In user mode, only for themselves.
+    if current_user.admin? && admin_mode?
+      @transaction = Transaction.new(date: Date.today)
+      @users = User.order(:name)
+    else
+      @transaction = current_user.transactions.build(date: Date.today)
+      @users = [current_user]
+    end
   end
   
   def create
     # Determine which user this transaction belongs to
-    user = if current_user.admin? && transaction_params[:user_id].present?
-             User.find(transaction_params[:user_id])
-           else
-             current_user
-           end
+    if current_user.admin? && admin_mode? && transaction_params[:user_id].present?
+      user = User.find(transaction_params[:user_id])
+    else
+      user = current_user
+    end
     
     @transaction = user.transactions.build(transaction_params.except(:user_id))
     
     if @transaction.save
       redirect_to transactions_path, notice: 'Transaction was successfully created.'
     else
-      @users = current_user.admin? ? User.order(:name) : [current_user]
+      @users = current_user.admin? && admin_mode? ? User.order(:name) : [current_user]
       render :new, status: :unprocessable_entity
     end
   end
   
   def edit
-    @users = current_user.admin? ? User.order(:name) : [@transaction.user]
+    # In admin mode, can edit any transaction. In user mode, only own.
+    if current_user.admin? && admin_mode?
+      @users = User.order(:name)
+    else
+      @users = [@transaction.user]
+    end
   end
   
   def update
-    # Handle user change for admins
-    if current_user.admin? && transaction_params[:user_id].present?
+    # Handle user change for admins in admin mode
+    if current_user.admin? && admin_mode? && transaction_params[:user_id].present?
       new_user = User.find(transaction_params[:user_id])
       @transaction.user = new_user if @transaction.user_id != new_user.id
     end
@@ -72,7 +83,7 @@ class TransactionsController < ApplicationController
       Transaction.recalculate_all_balances!
       redirect_to @transaction, notice: 'Transaction was successfully updated.'
     else
-      @users = current_user.admin? ? User.order(:name) : [@transaction.user]
+      @users = current_user.admin? && admin_mode? ? User.order(:name) : [@transaction.user]
       render :edit, status: :unprocessable_entity
     end
   end
@@ -97,22 +108,19 @@ class TransactionsController < ApplicationController
   end
   
   def export
-    @transactions = current_user.transactions.order(date: :desc)
+    @transactions = get_transactions_scope.order(date: :desc)
     
-    respond_to do |format|
-      format.csv do
-        send_data Transaction.to_csv(@transactions),
-                  filename: "transactions-#{Date.today}.csv",
-                  type: 'text/csv'
-      end
-    end
+    send_data Transaction.to_csv(@transactions),
+              filename: "transactions-#{Date.today}.csv",
+              type: 'text/csv',
+              disposition: 'attachment'
   end
   
   private
   
   def set_transaction
-    # Admins can access any transaction, regular users only their own
-    if current_user.admin?
+    # In admin mode, can access any transaction. In user mode, only own.
+    if current_user.admin? && admin_mode?
       @transaction = Transaction.find(params[:id])
     else
       @transaction = current_user.transactions.find(params[:id])
@@ -121,7 +129,7 @@ class TransactionsController < ApplicationController
   
   def transaction_params
     permitted_params = [:date, :transaction_type, :amount, :description]
-    permitted_params << :user_id if current_user.admin?
+    permitted_params << :user_id if current_user.admin? && admin_mode?
     params.require(:transaction).permit(permitted_params)
   end
 end

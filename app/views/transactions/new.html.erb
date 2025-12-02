@@ -38,7 +38,7 @@
         <%= f.text_area :description, rows: 3, class: "w-full rounded-md border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-white shadow-sm focus:border-blue-500 focus:ring-blue-500" %>
       </div>
 
-      <% if current_user.admin? %>
+      <% if current_user.admin? && admin_mode? %>
         <div>
           <%= f.label :user_id, "User", class: "block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2" %>
           <%= f.select :user_id, options_from_collection_for_select(@users, :id, :name, @transaction.user_id || current_user.id), {}, { class: "w-full rounded-md border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-white shadow-sm focus:border-blue-500 focus:ring-blue-500" } %>

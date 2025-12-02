@@ -12,7 +12,7 @@
       <% end %>
     </div>
     <div class="flex items-center space-x-4">
-      <% if current_user.admin? %>
+      <% if current_user.admin? && @view_mode == 'all' %>
         <%= form_with url: dashboard_path, method: :get, local: true, class: "flex items-center space-x-2" do |f| %>
           <%= f.select :user_id, 
               options_for_select([['All Users', 'all']] + @all_users.map { |u| [u.name, u.id] }, 

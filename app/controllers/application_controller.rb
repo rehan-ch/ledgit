@@ -21,4 +21,37 @@ class ApplicationController < ActionController::Base
   def after_sign_in_path_for(resource)
     dashboard_path
   end
+  
+  # Determine which transactions to show based on admin mode
+  def get_transactions_scope
+    if current_user.admin?
+      current_mode = session[:dashboard_user_id] || 'all'
+      if current_mode == 'all'
+        Transaction.all
+      else
+        User.find(current_mode).transactions
+      end
+    else
+      current_user.transactions
+    end
+  end
+  
+  # Get current view user (for reports and single user views)
+  def get_view_user
+    if current_user.admin?
+      current_mode = session[:dashboard_user_id] || 'all'
+      if current_mode == 'all'
+        nil # Aggregate view
+      else
+        User.find(current_mode)
+      end
+    else
+      current_user
+    end
+  end
+  
+  # Check if in admin mode (viewing all users)
+  def admin_mode?
+    current_user.admin? && (session[:dashboard_user_id] || 'all') == 'all'
+  end
 end

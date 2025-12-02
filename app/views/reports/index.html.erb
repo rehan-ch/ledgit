@@ -1,9 +1,16 @@
 <div class="space-y-6">
   <div class="flex justify-between items-center">
-    <h1 class="text-3xl font-bold text-gray-900 dark:text-white">Financial Reports</h1>
+    <div>
+      <h1 class="text-3xl font-bold text-gray-900 dark:text-white">Financial Reports</h1>
+      <% if current_user.admin? && @view_user %>
+        <p class="text-sm text-gray-500 dark:text-gray-400 mt-1">👤 Viewing: <%= @view_user.name %></p>
+      <% elsif current_user.admin? && @view_user.nil? %>
+        <p class="text-sm text-gray-500 dark:text-gray-400 mt-1">👑 Admin Mode - Viewing All Users</p>
+      <% end %>
+    </div>
     <div class="flex space-x-3">
       <%= link_to "Export PDF", export_pdf_reports_path(year: @year, format: :pdf), class: "px-4 py-2 bg-red-600 text-white rounded-md hover:bg-red-700" %>
-      <%= link_to "Export CSV", export_csv_reports_path, class: "px-4 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700" %>
+      <%= link_to "Export CSV", export_csv_reports_path(format: :csv), class: "px-4 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700" %>
     </div>
   </div>
 

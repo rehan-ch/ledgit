@@ -3,6 +3,11 @@ module ApplicationHelper
     number.to_s.reverse.gsub(/(\d{3})(?=\d)/, '\\1,').reverse
   end
   
+  # Check if in admin mode (viewing all users)
+  def admin_mode?
+    current_user&.admin? && (session[:dashboard_user_id] || 'all') == 'all'
+  end
+  
   def transaction_type_class(type)
     case type
     when 'income'
