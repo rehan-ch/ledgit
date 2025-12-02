@@ -3,14 +3,22 @@
   <div class="flex justify-between items-center">
     <div>
       <h1 class="text-3xl font-bold text-gray-900 dark:text-white">Dashboard</h1>
-      <% if current_user.admin? && @selected_user != current_user %>
-        <p class="text-sm text-gray-500 dark:text-gray-400 mt-1">Viewing: <%= @selected_user.name %></p>
+      <% if current_user.admin? %>
+        <% if @view_mode == 'all' %>
+          <p class="text-sm text-gray-500 dark:text-gray-400 mt-1">👑 Admin Mode - Viewing All Users</p>
+        <% elsif @selected_user %>
+          <p class="text-sm text-gray-500 dark:text-gray-400 mt-1">👤 User Mode - Viewing: <%= @selected_user.name %></p>
+        <% end %>
       <% end %>
     </div>
     <div class="flex items-center space-x-4">
       <% if current_user.admin? %>
         <%= form_with url: dashboard_path, method: :get, local: true, class: "flex items-center space-x-2" do |f| %>
-          <%= f.select :user_id, options_from_collection_for_select(@all_users, :id, :name, @selected_user.id), { include_blank: "All Users" }, { class: "rounded-md border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-white shadow-sm focus:border-blue-500 focus:ring-blue-500", onchange: "this.form.submit()" } %>
+          <%= f.select :user_id, 
+              options_for_select([['All Users', 'all']] + @all_users.map { |u| [u.name, u.id] }, 
+                                 @view_mode == 'all' ? 'all' : (@selected_user&.id || current_user.id)), 
+              {}, 
+              { class: "rounded-md border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-white shadow-sm focus:border-blue-500 focus:ring-blue-500", onchange: "this.form.submit()" } %>
         <% end %>
       <% end %>
       <div class="text-sm text-gray-500 dark:text-gray-400">
@@ -19,8 +27,8 @@
     </div>
   </div>
 
-  <!-- Admin Overview (if admin) -->
-  <% if current_user.admin? && @selected_user == current_user %>
+  <!-- Admin Overview (if admin and in admin mode) -->
+  <% if current_user.admin? && @view_mode == 'all' %>
     <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
       <div class="bg-gradient-to-r from-purple-500 to-purple-600 rounded-lg shadow p-6 text-white">
         <div class="flex items-center justify-between">
@@ -285,7 +293,7 @@
               <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">Date</th>
               <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">Type</th>
               <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">Amount</th>
-              <% if current_user.admin? %>
+              <% if current_user.admin? && @view_mode == 'all' %>
                 <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">User</th>
               <% end %>
             </tr>
@@ -303,14 +311,16 @@
                   <td class="px-6 py-4 whitespace-nowrap text-sm font-medium <%= transaction_amount_class(transaction.transaction_type) %>">
                     <%= transaction_amount_sign(transaction.transaction_type) %>₹<%= number_with_delimiter(transaction.amount) %>
                   </td>
-                  <% if current_user.admin? %>
-                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500 dark:text-gray-400"><%= transaction.user.name %></td>
+                  <% if current_user.admin? && @view_mode == 'all' %>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500 dark:text-gray-400">
+                      <%= link_to transaction.user.name, dashboard_path(user_id: transaction.user.id), class: "text-blue-600 dark:text-blue-400 hover:underline" %>
+                    </td>
                   <% end %>
                 </tr>
               <% end %>
             <% else %>
               <tr>
-                <td colspan="<%= current_user.admin? ? 4 : 3 %>" class="px-6 py-4 text-center text-sm text-gray-500 dark:text-gray-400">No transactions yet</td>
+                <td colspan="<%= (current_user.admin? && @view_mode == 'all') ? 4 : 3 %>" class="px-6 py-4 text-center text-sm text-gray-500 dark:text-gray-400">No transactions yet</td>
               </tr>
             <% end %>
           </tbody>

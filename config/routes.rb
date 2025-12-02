@@ -17,6 +17,7 @@ Rails.application.routes.draw do
   
   # Dashboard
   get "dashboard", to: "dashboard#index"
+  post "dashboard/toggle_mode", to: "dashboard#toggle_mode", as: :toggle_dashboard_mode
   
   # Transactions
   resources :transactions do

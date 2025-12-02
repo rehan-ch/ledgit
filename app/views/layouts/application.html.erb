@@ -57,13 +57,22 @@
               </div>
             </div>
             <div class="flex items-center space-x-4">
+              <% if current_user.admin? %>
+                <% current_mode = session[:dashboard_user_id] || 'all' %>
+                <% is_admin_mode = current_mode == 'all' %>
+                <%= form_with url: toggle_dashboard_mode_path, method: :post, local: true, class: "inline" do |f| %>
+                  <button type="submit" class="px-3 py-1 text-xs font-medium rounded-full <%= is_admin_mode ? 'bg-purple-100 text-purple-800 dark:bg-purple-900 dark:text-purple-200' : 'bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-200' %> hover:opacity-80 transition-opacity" title="<%= is_admin_mode ? 'Switch to User Mode' : 'Switch to Admin Mode' %>">
+                    <%= is_admin_mode ? '👑 Admin Mode' : '👤 User Mode' %>
+                  </button>
+                <% end %>
+              <% end %>
               <button onclick="toggleDarkMode()" class="p-2 rounded-md text-gray-500 dark:text-gray-300 hover:text-gray-700 dark:hover:text-gray-100">
                 <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"></path>
                 </svg>
               </button>
               <span class="text-sm text-gray-700 dark:text-gray-300"><%= current_user.name %></span>
-              <%= link_to "Sign Out", destroy_user_session_path, method: :delete, class: "text-sm text-gray-700 dark:text-gray-300 hover:text-gray-900 dark:hover:text-white" %>
+              <%= link_to "Sign Out", destroy_user_session_path, data: { turbo_method: :delete }, class: "text-sm text-gray-700 dark:text-gray-300 hover:text-gray-900 dark:hover:text-white" %>
             </div>
           </div>
         </div>
