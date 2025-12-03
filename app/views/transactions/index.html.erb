@@ -64,7 +64,7 @@
                   </span>
                 </td>
                 <td class="px-6 py-4 whitespace-nowrap text-sm font-medium <%= transaction_amount_class(transaction.transaction_type) %>">
-                  <%= transaction_amount_sign(transaction.transaction_type) %>₹<%= number_with_delimiter(transaction.amount) %>
+                  <%= transaction_amount_sign(transaction.transaction_type) %><%= currency(transaction.amount) %>
                 </td>
                 <td class="px-6 py-4 text-sm text-gray-500 dark:text-gray-400"><%= transaction.description %></td>
                 <% if current_user.admin? && admin_mode? %>
@@ -72,7 +72,7 @@
                     <%= link_to transaction.user.name, dashboard_path(user_id: transaction.user.id), class: "text-blue-600 dark:text-blue-400 hover:underline" %>
                   </td>
                 <% end %>
-                <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900 dark:text-gray-100">₹<%= number_with_delimiter(transaction.running_balance) %></td>
+                <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900 dark:text-gray-100"><%= currency(transaction.running_balance) %></td>
                 <td class="px-6 py-4 whitespace-nowrap text-sm font-medium">
                   <%= link_to "Edit", edit_transaction_path(transaction), class: "text-blue-600 dark:text-blue-400 hover:underline mr-3" %>
                   <%= link_to "Delete", transaction_path(transaction), data: { turbo_method: :delete, turbo_confirm: "Are you sure?" }, class: "text-red-600 dark:text-red-400 hover:underline" %>

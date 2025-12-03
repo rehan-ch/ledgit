@@ -48,12 +48,12 @@
           <% @monthly_totals.each do |month_num, data| %>
             <tr>
               <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900 dark:text-white"><%= data[:month] %></td>
-              <td class="px-6 py-4 whitespace-nowrap text-sm text-green-600 dark:text-green-400">₹<%= number_with_delimiter(data[:total_income]) %></td>
-              <td class="px-6 py-4 whitespace-nowrap text-sm text-red-600 dark:text-red-400">₹<%= number_with_delimiter(data[:total_expense]) %></td>
+              <td class="px-6 py-4 whitespace-nowrap text-sm text-green-600 dark:text-green-400"><%= currency(data[:total_income]) %></td>
+              <td class="px-6 py-4 whitespace-nowrap text-sm text-red-600 dark:text-red-400"><%= currency(data[:total_expense]) %></td>
               <td class="px-6 py-4 whitespace-nowrap text-sm font-medium <%= (data[:total_income] - data[:total_expense]) >= 0 ? 'text-green-600 dark:text-green-400' : 'text-red-600 dark:text-red-400' %>">
-                ₹<%= number_with_delimiter(data[:total_income] - data[:total_expense]) %>
+                <%= currency(data[:total_income] - data[:total_expense]) %>
               </td>
-              <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900 dark:text-white">₹<%= number_with_delimiter(data[:closing_balance]) %></td>
+              <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900 dark:text-white"><%= currency(data[:closing_balance]) %></td>
             </tr>
           <% end %>
         </tbody>
@@ -61,16 +61,16 @@
           <tr>
             <td class="px-6 py-4 whitespace-nowrap text-sm font-bold text-gray-900 dark:text-white">Total</td>
             <td class="px-6 py-4 whitespace-nowrap text-sm font-bold text-green-600 dark:text-green-400">
-              ₹<%= number_with_delimiter(@monthly_totals.sum { |_, d| d[:total_income] }) %>
+              <%= currency(@monthly_totals.sum { |_, d| d[:total_income] }) %>
             </td>
             <td class="px-6 py-4 whitespace-nowrap text-sm font-bold text-red-600 dark:text-red-400">
-              ₹<%= number_with_delimiter(@monthly_totals.sum { |_, d| d[:total_expense] }) %>
+              <%= currency(@monthly_totals.sum { |_, d| d[:total_expense] }) %>
             </td>
             <td class="px-6 py-4 whitespace-nowrap text-sm font-bold <%= (@monthly_totals.sum { |_, d| d[:total_income] } - @monthly_totals.sum { |_, d| d[:total_expense] }) >= 0 ? 'text-green-600 dark:text-green-400' : 'text-red-600 dark:text-red-400' %>">
-              ₹<%= number_with_delimiter(@monthly_totals.sum { |_, d| d[:total_income] } - @monthly_totals.sum { |_, d| d[:total_expense] }) %>
+              <%= currency(@monthly_totals.sum { |_, d| d[:total_income] } - @monthly_totals.sum { |_, d| d[:total_expense] }) %>
             </td>
             <td class="px-6 py-4 whitespace-nowrap text-sm font-bold text-gray-900 dark:text-white">
-              ₹<%= number_with_delimiter(@monthly_totals.values.last[:closing_balance]) if @monthly_totals.any? %>
+              <%= currency(@monthly_totals.values.last[:closing_balance]) if @monthly_totals.any? %>
             </td>
           </tr>
         </tfoot>

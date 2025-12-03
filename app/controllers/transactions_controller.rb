@@ -29,10 +29,10 @@ class TransactionsController < ApplicationController
                                   .page(params[:page])
                                   .per(25)
   end
-  
+
   def show
   end
-  
+
   def new
     # In admin mode, admins can create for any user. In user mode, only for themselves.
     if current_user.admin? && admin_mode?
@@ -43,7 +43,7 @@ class TransactionsController < ApplicationController
       @users = [current_user]
     end
   end
-  
+
   def create
     # Determine which user this transaction belongs to
     if current_user.admin? && admin_mode? && transaction_params[:user_id].present?
@@ -61,7 +61,7 @@ class TransactionsController < ApplicationController
       render :new, status: :unprocessable_entity
     end
   end
-  
+
   def edit
     # In admin mode, can edit any transaction. In user mode, only own.
     if current_user.admin? && admin_mode?
@@ -70,7 +70,7 @@ class TransactionsController < ApplicationController
       @users = [@transaction.user]
     end
   end
-  
+
   def update
     # Handle user change for admins in admin mode
     if current_user.admin? && admin_mode? && transaction_params[:user_id].present?
@@ -87,7 +87,7 @@ class TransactionsController < ApplicationController
       render :edit, status: :unprocessable_entity
     end
   end
-  
+
   def destroy
     @transaction.destroy
     # Recalculate running balances after deletion
@@ -108,9 +108,10 @@ class TransactionsController < ApplicationController
   end
   
   def export
-    @transactions = get_transactions_scope.order(date: :desc)
+    @transactions = get_transactions_scope.includes(:user).order(date: :desc)
+    include_user = current_user.admin? && admin_mode?
     
-    send_data Transaction.to_csv(@transactions),
+    send_data Transaction.to_csv(@transactions, include_user: include_user),
               filename: "transactions-#{Date.today}.csv",
               type: 'text/csv',
               disposition: 'attachment'

@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en" class="<%= cookies[:dark_mode] == 'true' ? 'dark' : '' %>">
+<html lang="en">
   <head>
     <title><%= content_for(:title) || "Ledgit - Ledger Management System" %></title>
     <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -25,16 +25,30 @@
     <%= javascript_importmap_tags %>
     
     <script>
+      // Initialize dark mode on page load
+      (function() {
+        const darkModeCookie = document.cookie.split('; ').find(row => row.startsWith('dark_mode='));
+        const isDarkMode = darkModeCookie ? darkModeCookie.split('=')[1] === 'true' : false;
+        const html = document.documentElement;
+        
+        if (isDarkMode) {
+          html.classList.add('dark');
+        } else {
+          html.classList.remove('dark');
+        }
+      })();
+      
       // Dark mode toggle
       function toggleDarkMode() {
         const html = document.documentElement;
         const isDark = html.classList.contains('dark');
+        
         if (isDark) {
           html.classList.remove('dark');
-          document.cookie = 'dark_mode=false; path=/';
+          document.cookie = 'dark_mode=false; path=/; max-age=31536000'; // 1 year
         } else {
           html.classList.add('dark');
-          document.cookie = 'dark_mode=true; path=/';
+          document.cookie = 'dark_mode=true; path=/; max-age=31536000'; // 1 year
         }
       }
     </script>
@@ -66,9 +80,14 @@
                   <%= link_to "👑 Admin Mode", toggle_dashboard_mode_path, data: { turbo_method: :post }, class: "px-3 py-1 text-xs font-medium rounded-full bg-purple-100 text-purple-800 dark:bg-purple-900 dark:text-purple-200 hover:opacity-80 transition-opacity" %>
                 <% end %>
               <% end %>
-              <button onclick="toggleDarkMode()" class="p-2 rounded-md text-gray-500 dark:text-gray-300 hover:text-gray-700 dark:hover:text-gray-100">
-                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <button onclick="toggleDarkMode()" class="p-2 rounded-md text-gray-500 dark:text-gray-300 hover:text-gray-700 dark:hover:text-gray-100" id="dark-mode-toggle" title="Toggle dark mode">
+                <!-- Moon icon (shown in light mode) -->
+                <svg class="w-5 h-5 dark:hidden" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"></path>
+                </svg>
+                <!-- Sun icon (shown in dark mode) -->
+                <svg class="w-5 h-5 hidden dark:block" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"></path>
                 </svg>
               </button>
               <span class="text-sm text-gray-700 dark:text-gray-300"><%= current_user.name %></span>

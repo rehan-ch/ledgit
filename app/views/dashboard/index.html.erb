@@ -58,7 +58,7 @@
         <div class="flex items-center justify-between">
           <div>
             <p class="text-green-100 text-sm font-medium">System Net</p>
-            <p class="text-3xl font-bold mt-2">₹<%= number_with_delimiter(@system_total_income - @system_total_expense) %></p>
+            <p class="text-3xl font-bold mt-2"><%= currency(@system_total_income - @system_total_expense) %></p>
           </div>
           <svg class="w-12 h-12 text-green-200" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
@@ -79,7 +79,7 @@
         </div>
         <div class="ml-4 flex-1">
           <p class="text-sm font-medium text-gray-500 dark:text-gray-400">Total Income</p>
-          <p class="text-2xl font-semibold text-gray-900 dark:text-white">₹<%= number_with_delimiter(@total_income) %></p>
+          <p class="text-2xl font-semibold text-gray-900 dark:text-white"><%= currency(@total_income) %></p>
           <% if @last_month_income > 0 %>
             <% change_percent = ((@this_month_income - @last_month_income) / @last_month_income * 100).abs %>
             <p class="text-xs text-gray-500 dark:text-gray-400 mt-1">
@@ -100,7 +100,7 @@
         </div>
         <div class="ml-4 flex-1">
           <p class="text-sm font-medium text-gray-500 dark:text-gray-400">Total Expense</p>
-          <p class="text-2xl font-semibold text-gray-900 dark:text-white">₹<%= number_with_delimiter(@total_expense) %></p>
+          <p class="text-2xl font-semibold text-gray-900 dark:text-white"><%= currency(@total_expense) %></p>
           <% if @last_month_expense > 0 %>
             <% change_percent = ((@this_month_expense - @last_month_expense) / @last_month_expense * 100).abs %>
             <p class="text-xs text-gray-500 dark:text-gray-400 mt-1">
@@ -122,10 +122,10 @@
         <div class="ml-4 flex-1">
           <p class="text-sm font-medium text-gray-500 dark:text-gray-400">Net Loan</p>
           <p class="text-2xl font-semibold <%= @net_loan >= 0 ? 'text-orange-600 dark:text-orange-400' : 'text-green-600 dark:text-green-400' %>">
-            ₹<%= number_with_delimiter(@net_loan) %>
+            <%= currency(@net_loan) %>
           </p>
           <p class="text-xs text-gray-500 dark:text-gray-400 mt-1">
-            Taken: ₹<%= number_with_delimiter(@total_loan_taken) %> | Returned: ₹<%= number_with_delimiter(@total_loan_returned) %>
+            Taken: <%= currency(@total_loan_taken) %> | Returned: <%= currency(@total_loan_returned) %>
           </p>
         </div>
       </div>
@@ -141,7 +141,7 @@
         <div class="ml-4 flex-1">
           <p class="text-sm font-medium text-gray-500 dark:text-gray-400">Current Holding</p>
           <p class="text-2xl font-semibold <%= @current_holding >= 0 ? 'text-green-600 dark:text-green-400' : 'text-red-600 dark:text-red-400' %>">
-            ₹<%= number_with_delimiter(@current_holding) %>
+            <%= currency(@current_holding) %>
           </p>
           <p class="text-xs text-gray-500 dark:text-gray-400 mt-1">
             <%= @current_holding >= 0 ? 'Positive' : 'Negative' %> balance
@@ -159,16 +159,16 @@
       <div class="space-y-3">
         <div class="flex justify-between items-center">
           <span class="text-sm text-gray-500 dark:text-gray-400">Income</span>
-          <span class="text-sm font-medium text-green-600 dark:text-green-400">₹<%= number_with_delimiter(@today_income) %></span>
+          <span class="text-sm font-medium text-green-600 dark:text-green-400"><%= currency(@today_income) %></span>
         </div>
         <div class="flex justify-between items-center">
           <span class="text-sm text-gray-500 dark:text-gray-400">Expense</span>
-          <span class="text-sm font-medium text-red-600 dark:text-red-400">₹<%= number_with_delimiter(@today_expense) %></span>
+          <span class="text-sm font-medium text-red-600 dark:text-red-400"><%= currency(@today_expense) %></span>
         </div>
         <div class="flex justify-between items-center pt-2 border-t border-gray-200 dark:border-gray-700">
           <span class="text-sm font-medium text-gray-700 dark:text-gray-300">Net</span>
           <span class="text-sm font-bold <%= (@today_income - @today_expense) >= 0 ? 'text-green-600 dark:text-green-400' : 'text-red-600 dark:text-red-400' %>">
-            ₹<%= number_with_delimiter(@today_income - @today_expense) %>
+            <%= currency(@today_income - @today_expense) %>
           </span>
         </div>
         <div class="flex justify-between items-center pt-2 border-t border-gray-200 dark:border-gray-700">
@@ -270,7 +270,7 @@
                     <p class="text-xs text-gray-500 dark:text-gray-400"><%= expense.date.strftime("%b %d, %Y") %></p>
                   </div>
                 </div>
-                <span class="text-sm font-bold text-red-600 dark:text-red-400">₹<%= number_with_delimiter(expense.amount) %></span>
+                <span class="text-sm font-bold text-red-600 dark:text-red-400"><%= currency(expense.amount) %></span>
               </div>
             <% end %>
           </div>
@@ -309,7 +309,7 @@
                     </span>
                   </td>
                   <td class="px-6 py-4 whitespace-nowrap text-sm font-medium <%= transaction_amount_class(transaction.transaction_type) %>">
-                    <%= transaction_amount_sign(transaction.transaction_type) %>₹<%= number_with_delimiter(transaction.amount) %>
+                    <%= transaction_amount_sign(transaction.transaction_type) %><%= currency(transaction.amount) %>
                   </td>
                   <% if current_user.admin? && @view_mode == 'all' %>
                     <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500 dark:text-gray-400">

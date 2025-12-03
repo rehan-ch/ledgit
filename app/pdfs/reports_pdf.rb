@@ -85,7 +85,7 @@ class ReportsPdf < Prawn::Document
   end
   
   def number_to_currency(amount)
-    "₹#{amount.to_f.round(2)}"
+    "Rs #{amount.to_f.round(2)}"
   end
 end
 

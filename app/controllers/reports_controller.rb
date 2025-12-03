@@ -125,9 +125,10 @@ class ReportsController < ApplicationController
   end
   
   def export_csv
-    @transactions = get_transactions_scope.order(date: :desc)
+    @transactions = get_transactions_scope.includes(:user).order(date: :desc)
+    include_user = current_user.admin? && admin_mode?
     
-    send_data Transaction.to_csv(@transactions),
+    send_data Transaction.to_csv(@transactions, include_user: include_user),
               filename: "ledger-report-#{Date.today}.csv",
               type: 'text/csv',
               disposition: 'attachment'

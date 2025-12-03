@@ -55,20 +55,24 @@ class Transaction < ApplicationRecord
   end
   
   # CSV Export
-  def self.to_csv(transactions)
+  def self.to_csv(transactions, include_user: false)
     require 'csv'
     
     CSV.generate(headers: true) do |csv|
-      csv << ['Date', 'Type', 'Amount', 'Description', 'Running Balance']
+      headers = ['Date', 'Type', 'Amount', 'Description', 'Running Balance']
+      headers.insert(4, 'User Name', 'User Email') if include_user
+      csv << headers
       
       transactions.each do |transaction|
-        csv << [
+        row = [
           transaction.date,
           transaction.transaction_type.humanize,
           transaction.amount,
-          transaction.description,
-          transaction.running_balance
+          transaction.description
         ]
+        row += [transaction.user.name, transaction.user.email] if include_user
+        row << transaction.running_balance
+        csv << row
       end
     end
   end

@@ -18,25 +18,25 @@
   <div class="grid grid-cols-1 md:grid-cols-4 gap-6">
     <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-6">
       <p class="text-sm font-medium text-gray-500 dark:text-gray-400">Total Income</p>
-      <p class="text-2xl font-semibold text-green-600 dark:text-green-400 mt-2">₹<%= number_with_delimiter(@total_income) %></p>
+      <p class="text-2xl font-semibold text-green-600 dark:text-green-400 mt-2"><%= currency(@total_income) %></p>
     </div>
     <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-6">
       <p class="text-sm font-medium text-gray-500 dark:text-gray-400">Total Expense</p>
-      <p class="text-2xl font-semibold text-red-600 dark:text-red-400 mt-2">₹<%= number_with_delimiter(@total_expense) %></p>
+      <p class="text-2xl font-semibold text-red-600 dark:text-red-400 mt-2"><%= currency(@total_expense) %></p>
     </div>
     <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-6">
       <p class="text-sm font-medium text-gray-500 dark:text-gray-400">Net Loan</p>
       <p class="text-2xl font-semibold <%= @net_loan >= 0 ? 'text-orange-600 dark:text-orange-400' : 'text-green-600 dark:text-green-400' %> mt-2">
-        ₹<%= number_with_delimiter(@net_loan) %>
+        <%= currency(@net_loan) %>
       </p>
       <p class="text-xs text-gray-500 dark:text-gray-400 mt-1">
-        Taken: ₹<%= number_with_delimiter(@total_loan_taken) %> | Returned: ₹<%= number_with_delimiter(@total_loan_returned) %>
+        Taken: <%= currency(@total_loan_taken) %> | Returned: <%= currency(@total_loan_returned) %>
       </p>
     </div>
     <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-6">
       <p class="text-sm font-medium text-gray-500 dark:text-gray-400">Current Holding</p>
       <p class="text-2xl font-semibold <%= @current_holding >= 0 ? 'text-green-600 dark:text-green-400' : 'text-red-600 dark:text-red-400' %> mt-2">
-        ₹<%= number_with_delimiter(@current_holding) %>
+        <%= currency(@current_holding) %>
       </p>
     </div>
   </div>
@@ -87,14 +87,14 @@
           <% @monthly_totals.each do |month_num, data| %>
             <tr>
               <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900 dark:text-white"><%= data[:month] %></td>
-              <td class="px-6 py-4 whitespace-nowrap text-sm text-green-600 dark:text-green-400">₹<%= number_with_delimiter(data[:total_income]) %></td>
-              <td class="px-6 py-4 whitespace-nowrap text-sm text-red-600 dark:text-red-400">₹<%= number_with_delimiter(data[:total_expense]) %></td>
-              <td class="px-6 py-4 whitespace-nowrap text-sm text-orange-600 dark:text-orange-400">₹<%= number_with_delimiter(data[:loan_taken]) %></td>
-              <td class="px-6 py-4 whitespace-nowrap text-sm text-blue-600 dark:text-blue-400">₹<%= number_with_delimiter(data[:loan_returned]) %></td>
+              <td class="px-6 py-4 whitespace-nowrap text-sm text-green-600 dark:text-green-400"><%= currency(data[:total_income]) %></td>
+              <td class="px-6 py-4 whitespace-nowrap text-sm text-red-600 dark:text-red-400"><%= currency(data[:total_expense]) %></td>
+              <td class="px-6 py-4 whitespace-nowrap text-sm text-orange-600 dark:text-orange-400"><%= currency(data[:loan_taken]) %></td>
+              <td class="px-6 py-4 whitespace-nowrap text-sm text-blue-600 dark:text-blue-400"><%= currency(data[:loan_returned]) %></td>
               <td class="px-6 py-4 whitespace-nowrap text-sm font-medium <%= (data[:total_income] - data[:total_expense] - data[:net_loan]) >= 0 ? 'text-green-600 dark:text-green-400' : 'text-red-600 dark:text-red-400' %>">
-                ₹<%= number_with_delimiter(data[:total_income] - data[:total_expense] - data[:net_loan]) %>
+                <%= currency(data[:total_income] - data[:total_expense] - data[:net_loan]) %>
               </td>
-              <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900 dark:text-white">₹<%= number_with_delimiter(data[:closing_balance]) %></td>
+              <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900 dark:text-white"><%= currency(data[:closing_balance]) %></td>
             </tr>
           <% end %>
         </tbody>
@@ -102,22 +102,22 @@
           <tr>
             <td class="px-6 py-4 whitespace-nowrap text-sm font-bold text-gray-900 dark:text-white">Total</td>
             <td class="px-6 py-4 whitespace-nowrap text-sm font-bold text-green-600 dark:text-green-400">
-              ₹<%= number_with_delimiter(@monthly_totals.sum { |_, d| d[:total_income] }) %>
+              <%= currency(@monthly_totals.sum { |_, d| d[:total_income] }) %>
             </td>
             <td class="px-6 py-4 whitespace-nowrap text-sm font-bold text-red-600 dark:text-red-400">
-              ₹<%= number_with_delimiter(@monthly_totals.sum { |_, d| d[:total_expense] }) %>
+              <%= currency(@monthly_totals.sum { |_, d| d[:total_expense] }) %>
             </td>
             <td class="px-6 py-4 whitespace-nowrap text-sm font-bold text-orange-600 dark:text-orange-400">
-              ₹<%= number_with_delimiter(@monthly_totals.sum { |_, d| d[:loan_taken] }) %>
+              <%= currency(@monthly_totals.sum { |_, d| d[:loan_taken] }) %>
             </td>
             <td class="px-6 py-4 whitespace-nowrap text-sm font-bold text-blue-600 dark:text-blue-400">
-              ₹<%= number_with_delimiter(@monthly_totals.sum { |_, d| d[:loan_returned] }) %>
+              <%= currency(@monthly_totals.sum { |_, d| d[:loan_returned] }) %>
             </td>
             <td class="px-6 py-4 whitespace-nowrap text-sm font-bold <%= (@total_income - @total_expense - @net_loan) >= 0 ? 'text-green-600 dark:text-green-400' : 'text-red-600 dark:text-red-400' %>">
-              ₹<%= number_with_delimiter(@total_income - @total_expense - @net_loan) %>
+              <%= currency(@total_income - @total_expense - @net_loan) %>
             </td>
             <td class="px-6 py-4 whitespace-nowrap text-sm font-bold text-gray-900 dark:text-white">
-              ₹<%= number_with_delimiter(@monthly_totals.values.last[:closing_balance]) if @monthly_totals.any? %>
+              <%= currency(@monthly_totals.values.last[:closing_balance]) if @monthly_totals.any? %>
             </td>
           </tr>
         </tfoot>

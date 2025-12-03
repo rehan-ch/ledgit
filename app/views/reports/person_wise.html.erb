@@ -23,11 +23,11 @@
               <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900 dark:text-white">
                 <%= link_to data[:person].name, data[:person], class: "text-blue-600 dark:text-blue-400 hover:underline" %>
               </td>
-              <td class="px-6 py-4 whitespace-nowrap text-sm text-green-600 dark:text-green-400">₹<%= number_with_delimiter(data[:total_received]) %></td>
-              <td class="px-6 py-4 whitespace-nowrap text-sm text-red-600 dark:text-red-400">₹<%= number_with_delimiter(data[:total_given]) %></td>
-              <td class="px-6 py-4 whitespace-nowrap text-sm text-orange-600 dark:text-orange-400">₹<%= number_with_delimiter(data[:loan_amount]) %></td>
+              <td class="px-6 py-4 whitespace-nowrap text-sm text-green-600 dark:text-green-400"><%= currency(data[:total_received]) %></td>
+              <td class="px-6 py-4 whitespace-nowrap text-sm text-red-600 dark:text-red-400"><%= currency(data[:total_given]) %></td>
+              <td class="px-6 py-4 whitespace-nowrap text-sm text-orange-600 dark:text-orange-400"><%= currency(data[:loan_amount]) %></td>
               <td class="px-6 py-4 whitespace-nowrap text-sm font-medium <%= data[:current_holding] >= 0 ? 'text-green-600 dark:text-green-400' : 'text-red-600 dark:text-red-400' %>">
-                ₹<%= number_with_delimiter(data[:current_holding]) %>
+                <%= currency(data[:current_holding]) %>
               </td>
               <td class="px-6 py-4 whitespace-nowrap text-sm font-medium">
                 <%= link_to "View Ledger", ledger_person_path(data[:person]), class: "text-blue-600 dark:text-blue-400 hover:underline" %>
@@ -39,16 +39,16 @@
           <tr>
             <td class="px-6 py-4 whitespace-nowrap text-sm font-bold text-gray-900 dark:text-white">Total</td>
             <td class="px-6 py-4 whitespace-nowrap text-sm font-bold text-green-600 dark:text-green-400">
-              ₹<%= number_with_delimiter(@person_totals.sum { |d| d[:total_received] }) %>
+              <%= currency(@person_totals.sum { |d| d[:total_received] }) %>
             </td>
             <td class="px-6 py-4 whitespace-nowrap text-sm font-bold text-red-600 dark:text-red-400">
-              ₹<%= number_with_delimiter(@person_totals.sum { |d| d[:total_given] }) %>
+              <%= currency(@person_totals.sum { |d| d[:total_given] }) %>
             </td>
             <td class="px-6 py-4 whitespace-nowrap text-sm font-bold text-orange-600 dark:text-orange-400">
-              ₹<%= number_with_delimiter(@person_totals.sum { |d| d[:loan_amount] }) %>
+              <%= currency(@person_totals.sum { |d| d[:loan_amount] }) %>
             </td>
             <td class="px-6 py-4 whitespace-nowrap text-sm font-bold <%= @person_totals.sum { |d| d[:current_holding] } >= 0 ? 'text-green-600 dark:text-green-400' : 'text-red-600 dark:text-red-400' %>">
-              ₹<%= number_with_delimiter(@person_totals.sum { |d| d[:current_holding] }) %>
+              <%= currency(@person_totals.sum { |d| d[:current_holding] }) %>
             </td>
             <td></td>
           </tr>

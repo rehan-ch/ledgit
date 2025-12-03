@@ -1,2 +1,112 @@
-<h1>Transactions#show</h1>
-<p>Find me in app/views/transactions/show.html.erb</p>
+<div class="max-w-4xl mx-auto">
+  <div class="bg-white dark:bg-gray-800 rounded-lg shadow">
+    <!-- Header -->
+    <div class="px-6 py-4 border-b border-gray-200 dark:border-gray-700">
+      <div class="flex justify-between items-center">
+        <h1 class="text-2xl font-bold text-gray-900 dark:text-white">Transaction Details</h1>
+        <div class="flex space-x-3">
+          <%= link_to "Edit", edit_transaction_path(@transaction), class: "px-4 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700" %>
+          <%= link_to "Delete", transaction_path(@transaction), data: { turbo_method: :delete, turbo_confirm: "Are you sure?" }, class: "px-4 py-2 bg-red-600 text-white rounded-md hover:bg-red-700" %>
+          <%= link_to "Back", transactions_path, class: "px-4 py-2 bg-gray-600 text-white rounded-md hover:bg-gray-700" %>
+        </div>
+      </div>
+    </div>
+
+    <!-- Transaction Details -->
+    <div class="p-6">
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <!-- Left Column -->
+        <div class="space-y-4">
+          <div>
+            <label class="block text-sm font-medium text-gray-500 dark:text-gray-400 mb-1">Date</label>
+            <p class="text-lg font-semibold text-gray-900 dark:text-white">
+              <%= @transaction.date.strftime("%B %d, %Y") %>
+            </p>
+          </div>
+
+          <div>
+            <label class="block text-sm font-medium text-gray-500 dark:text-gray-400 mb-1">Transaction Type</label>
+            <p class="text-lg">
+              <span class="px-3 py-1 inline-flex text-sm leading-5 font-semibold rounded-full <%= transaction_type_class(@transaction.transaction_type) %>">
+                <%= @transaction.transaction_type.humanize %>
+              </span>
+            </p>
+          </div>
+
+          <div>
+            <label class="block text-sm font-medium text-gray-500 dark:text-gray-400 mb-1">Amount</label>
+            <p class="text-2xl font-bold <%= transaction_amount_class(@transaction.transaction_type) %>">
+              <%= transaction_amount_sign(@transaction.transaction_type) %><%= currency(@transaction.amount) %>
+            </p>
+          </div>
+
+          <% if current_user.admin? && admin_mode? %>
+            <div>
+              <label class="block text-sm font-medium text-gray-500 dark:text-gray-400 mb-1">User</label>
+              <p class="text-lg font-semibold text-gray-900 dark:text-white">
+                <%= link_to @transaction.user.name, dashboard_path(user_id: @transaction.user.id), class: "text-blue-600 dark:text-blue-400 hover:underline" %>
+              </p>
+              <p class="text-sm text-gray-500 dark:text-gray-400"><%= @transaction.user.email %></p>
+            </div>
+          <% end %>
+        </div>
+
+        <!-- Right Column -->
+        <div class="space-y-4">
+          <div>
+            <label class="block text-sm font-medium text-gray-500 dark:text-gray-400 mb-1">Description</label>
+            <p class="text-lg text-gray-900 dark:text-white">
+              <%= @transaction.description.presence || 'No description' %>
+            </p>
+          </div>
+
+          <div>
+            <label class="block text-sm font-medium text-gray-500 dark:text-gray-400 mb-1">Running Balance</label>
+            <p class="text-2xl font-bold text-gray-900 dark:text-white">
+              <%= currency(@transaction.running_balance) %>
+            </p>
+          </div>
+
+          <div>
+            <label class="block text-sm font-medium text-gray-500 dark:text-gray-400 mb-1">Created At</label>
+            <p class="text-sm text-gray-700 dark:text-gray-300">
+              <%= @transaction.created_at.strftime("%B %d, %Y at %I:%M %p") %>
+            </p>
+          </div>
+
+          <div>
+            <label class="block text-sm font-medium text-gray-500 dark:text-gray-400 mb-1">Last Updated</label>
+            <p class="text-sm text-gray-700 dark:text-gray-300">
+              <%= @transaction.updated_at.strftime("%B %d, %Y at %I:%M %p") %>
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Transaction Impact -->
+      <div class="mt-8 pt-6 border-t border-gray-200 dark:border-gray-700">
+        <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-4">Transaction Impact</h3>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <div class="bg-gray-50 dark:bg-gray-700 rounded-lg p-4">
+            <p class="text-sm text-gray-500 dark:text-gray-400">Balance Before</p>
+            <p class="text-xl font-semibold text-gray-900 dark:text-white mt-1">
+              <%= currency(@transaction.running_balance - (@transaction.transaction_type == 'income' || @transaction.transaction_type == 'loan_taken' ? @transaction.amount : -@transaction.amount)) %>
+            </p>
+          </div>
+          <div class="bg-gray-50 dark:bg-gray-700 rounded-lg p-4">
+            <p class="text-sm text-gray-500 dark:text-gray-400">Transaction Amount</p>
+            <p class="text-xl font-semibold <%= transaction_amount_class(@transaction.transaction_type) %> mt-1">
+              <%= transaction_amount_sign(@transaction.transaction_type) %><%= currency(@transaction.amount) %>
+            </p>
+          </div>
+          <div class="bg-gray-50 dark:bg-gray-700 rounded-lg p-4">
+            <p class="text-sm text-gray-500 dark:text-gray-400">Balance After</p>
+            <p class="text-xl font-semibold text-gray-900 dark:text-white mt-1">
+              <%= currency(@transaction.running_balance) %>
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
