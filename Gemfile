@@ -27,6 +27,10 @@ gem "groupdate", "~> 6.0"
 # CSV import/export
 gem "csv", "~> 3.3"
 
+# Excel parsing
+gem "roo", "~> 2.10"
+gem "rubyXL", "~> 3.4"
+
 # PDF generation
 gem "prawn", "~> 2.4"
 gem "prawn-table", "~> 0.2"
@@ -75,6 +79,7 @@ group :development, :test do
 
   # ERD diagram generation
   gem "rails-erd", require: false
+  gem "pry"
 end
 
 group :development do

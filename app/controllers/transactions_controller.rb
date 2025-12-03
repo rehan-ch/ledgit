@@ -24,6 +24,16 @@ class TransactionsController < ApplicationController
       )
     end
     
+    # Calculate summary statistics from filtered transactions (before pagination)
+    @filtered_transactions = @transactions
+    @total_income = @filtered_transactions.income.sum(:amount)
+    @total_expense = @filtered_transactions.expense.sum(:amount)
+    @total_loan_taken = @filtered_transactions.loan_taken.sum(:amount)
+    @total_loan_returned = @filtered_transactions.loan_returned.sum(:amount)
+    @net_loan = @total_loan_taken - @total_loan_returned
+    @current_holding = @total_income - @total_expense - @net_loan
+    @total_count = @filtered_transactions.count
+    
     # Pagination
     @transactions = @transactions.order(date: :desc, created_at: :desc)
                                   .page(params[:page])
@@ -115,6 +125,59 @@ class TransactionsController < ApplicationController
               filename: "transactions-#{Date.today}.csv",
               type: 'text/csv',
               disposition: 'attachment'
+  end
+
+  def excel_import
+    # Get all users for reference
+    @users = User.all.order(:name)
+    @users_by_email = @users.index_by { |u| u.email.downcase }
+  end
+
+  def excel_upload
+    unless params[:file].present?
+      redirect_to excel_import_transactions_path, alert: 'Please select a file to import.'
+      return
+    end
+
+    # Get all users indexed by email (case-insensitive)
+    users = User.all
+    users_by_email = users.index_by { |u| u.email.downcase }
+
+    if users.empty?
+      redirect_to excel_import_transactions_path, 
+                  alert: 'No users found in database. Please create users first.'
+      return
+    end
+
+    # Use the tempfile that Rails already provides
+    uploaded_file = params[:file]
+    file_path = uploaded_file.tempfile.path
+
+    begin
+      # Import using the service
+      service = ExcelImportService.new
+      result = service.import(file_path, users_by_email)
+
+      if result[:success]
+        notice_msg = "Successfully imported #{result[:imported_count]} transactions."
+        if result[:errors].any?
+          # Log detailed errors but show concise message
+          Rails.logger.warn "Excel import warnings: #{result[:errors].join('; ')}"
+          notice_msg += " Some warnings occurred (check logs for details)."
+        end
+        redirect_to transactions_path, notice: notice_msg
+      else
+        # Log full errors but show concise message to avoid cookie overflow
+        Rails.logger.error "Excel import failed: #{result[:errors].join('; ')}"
+        error_msg = result[:errors].first(3).join('; ') # Only show first 3 errors
+        error_msg += " (see logs for full details)" if result[:errors].count > 3
+        redirect_to excel_import_transactions_path, alert: "Import failed: #{error_msg}"
+      end
+    rescue => e
+      Rails.logger.error "Excel import error: #{e.message}\n#{e.backtrace.first(10).join("\n")}"
+      redirect_to excel_import_transactions_path, 
+                  alert: "Import error: #{e.message}"
+    end
   end
   
   private

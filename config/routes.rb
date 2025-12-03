@@ -25,6 +25,8 @@ Rails.application.routes.draw do
       get :import
       post :upload
       get :export
+      get :excel_import
+      post :excel_upload
     end
   end
   

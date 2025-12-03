@@ -1,0 +1,96 @@
+<div class="max-w-4xl mx-auto">
+  <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-6">
+    <h1 class="text-2xl font-bold text-gray-900 dark:text-white mb-6">Import Transactions from Excel</h1>
+
+    <div class="mb-6 p-4 bg-blue-50 dark:bg-blue-900 rounded-lg">
+      <h3 class="font-semibold text-blue-900 dark:text-blue-100 mb-2">Excel Format Requirements:</h3>
+      <p class="text-sm text-blue-800 dark:text-blue-200 mb-3">
+        Your Excel file should have the following columns (in any order):
+      </p>
+      <div class="space-y-2 text-sm text-blue-800 dark:text-blue-200">
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div>
+            <strong>Required Columns:</strong>
+            <ul class="list-disc list-inside ml-4 mt-1 space-y-1">
+              <li><strong>Date</strong> - Transaction date (e.g., "2024-11-01", "Nov-2024", "1-Nov-2024")</li>
+              <li><strong>Income</strong> - Income amount (leave empty if not applicable)</li>
+              <li><strong>Expense</strong> - Expense amount (leave empty if not applicable)</li>
+              <li><strong>User Email</strong> - Email address of the user who owns this transaction</li>
+            </ul>
+          </div>
+          <div>
+            <strong>Optional Columns:</strong>
+            <ul class="list-disc list-inside ml-4 mt-1 space-y-1">
+              <li><strong>Description</strong> - Transaction description</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+      <div class="mt-4 p-3 bg-blue-100 dark:bg-blue-800 rounded">
+        <p class="text-sm text-blue-900 dark:text-blue-100">
+          <strong>Note:</strong> Each transaction will be assigned to the user specified in the "User Email" column. 
+          The user must exist in the system with the exact email address.
+        </p>
+      </div>
+    </div>
+
+    <%= form_with url: excel_upload_transactions_path, method: :post, local: true, multipart: true, class: "space-y-6" do |f| %>
+      <div>
+        <%= f.label :file, "Excel File (.xlsx or .csv)", class: "block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2" %>
+        <%= f.file_field :file, accept: ".xlsx,.csv", class: "w-full rounded-md border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-white shadow-sm focus:border-blue-500 focus:ring-blue-500" %>
+        <p class="mt-1 text-sm text-gray-500 dark:text-gray-400">
+          Supported formats: .xlsx (Excel) or .csv (Comma-separated values)
+        </p>
+      </div>
+
+      <div class="flex space-x-3">
+        <%= f.submit "Upload and Import", class: "px-4 py-2 bg-green-600 text-white rounded-md hover:bg-green-700 disabled:opacity-50", disabled: @users&.empty? %>
+        <%= link_to "Cancel", transactions_path, class: "px-4 py-2 bg-gray-600 text-white rounded-md hover:bg-gray-700" %>
+      </div>
+    <% end %>
+
+    <div class="mt-6 p-4 bg-gray-50 dark:bg-gray-700 rounded-lg">
+      <h3 class="font-semibold text-gray-900 dark:text-white mb-2">How It Works:</h3>
+      <ol class="list-decimal list-inside text-sm text-gray-700 dark:text-gray-300 space-y-1">
+        <li>The system automatically detects column headers (Date, Income, Expense, User Email, Description)</li>
+        <li>Each row is processed and assigned to the user specified in the "User Email" column</li>
+        <li>If a user email is not found, that transaction is skipped with a warning</li>
+        <li>Transactions are created with preserved dates and descriptions</li>
+        <li>Running balances are automatically calculated for each user after import</li>
+      </ol>
+    </div>
+
+    <div class="mt-6 p-4 bg-purple-50 dark:bg-purple-900 rounded-lg">
+      <h3 class="font-semibold text-purple-900 dark:text-purple-100 mb-2">Example Excel Format:</h3>
+      <div class="overflow-x-auto">
+        <table class="min-w-full text-sm text-purple-800 dark:text-purple-200 border border-purple-200 dark:border-purple-700">
+          <thead class="bg-purple-100 dark:bg-purple-800">
+            <tr>
+              <th class="px-3 py-2 border border-purple-200 dark:border-purple-700">Date</th>
+              <th class="px-3 py-2 border border-purple-200 dark:border-purple-700">Income</th>
+              <th class="px-3 py-2 border border-purple-200 dark:border-purple-700">Expense</th>
+              <th class="px-3 py-2 border border-purple-200 dark:border-purple-700">Description</th>
+              <th class="px-3 py-2 border border-purple-200 dark:border-purple-700">User Email</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td class="px-3 py-2 border border-purple-200 dark:border-purple-700">2024-11-01</td>
+              <td class="px-3 py-2 border border-purple-200 dark:border-purple-700">50000</td>
+              <td class="px-3 py-2 border border-purple-200 dark:border-purple-700"></td>
+              <td class="px-3 py-2 border border-purple-200 dark:border-purple-700">Salary</td>
+              <td class="px-3 py-2 border border-purple-200 dark:border-purple-700">user@example.com</td>
+            </tr>
+            <tr>
+              <td class="px-3 py-2 border border-purple-200 dark:border-purple-700">2024-11-02</td>
+              <td class="px-3 py-2 border border-purple-200 dark:border-purple-700"></td>
+              <td class="px-3 py-2 border border-purple-200 dark:border-purple-700">5000</td>
+              <td class="px-3 py-2 border border-purple-200 dark:border-purple-700">Groceries</td>
+              <td class="px-3 py-2 border border-purple-200 dark:border-purple-700">user@example.com</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
