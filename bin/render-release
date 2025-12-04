@@ -1,0 +1,32 @@
+#!/usr/bin/env bash
+set -e
+
+echo "== Creating additional databases if needed =="
+# Create cache, queue, and cable databases if they don't exist
+# Using the postgres database to check/create other databases
+
+# Check if psql is available
+if ! command -v psql &> /dev/null; then
+  echo "Warning: psql not found. Skipping database creation. Databases will be created by Rails db:prepare if they don't exist."
+else
+  export PGPASSWORD="${DATABASE_PASSWORD}"
+
+  if ! psql -h "${DATABASE_HOST}" -U "${DATABASE_USERNAME}" -d postgres -tc "SELECT 1 FROM pg_database WHERE datname = 'ledgit_production_cache'" | grep -q 1; then
+    echo "Creating ledgit_production_cache database..."
+    psql -h "${DATABASE_HOST}" -U "${DATABASE_USERNAME}" -d postgres -c "CREATE DATABASE ledgit_production_cache;" || echo "Warning: Could not create cache database"
+  fi
+
+  if ! psql -h "${DATABASE_HOST}" -U "${DATABASE_USERNAME}" -d postgres -tc "SELECT 1 FROM pg_database WHERE datname = 'ledgit_production_queue'" | grep -q 1; then
+    echo "Creating ledgit_production_queue database..."
+    psql -h "${DATABASE_HOST}" -U "${DATABASE_USERNAME}" -d postgres -c "CREATE DATABASE ledgit_production_queue;" || echo "Warning: Could not create queue database"
+  fi
+
+  if ! psql -h "${DATABASE_HOST}" -U "${DATABASE_USERNAME}" -d postgres -tc "SELECT 1 FROM pg_database WHERE datname = 'ledgit_production_cable'" | grep -q 1; then
+    echo "Creating ledgit_production_cable database..."
+    psql -h "${DATABASE_HOST}" -U "${DATABASE_USERNAME}" -d postgres -c "CREATE DATABASE ledgit_production_cable;" || echo "Warning: Could not create cable database"
+  fi
+fi
+
+echo "== Preparing databases =="
+bundle exec rails db:prepare
+

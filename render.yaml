@@ -1,0 +1,43 @@
+services:
+  - type: web
+    name: ledgit
+    env: ruby
+    buildCommand: ./bin/render-build
+    startCommand: bundle exec puma -C config/puma.rb
+    envVars:
+      - key: RAILS_ENV
+        value: production
+      - key: RAILS_MASTER_KEY
+        sync: false
+      - key: DATABASE_USERNAME
+        fromDatabase:
+          name: ledgit-db
+          property: user
+      - key: DATABASE_PASSWORD
+        fromDatabase:
+          name: ledgit-db
+          property: password
+      - key: DATABASE_HOST
+        fromDatabase:
+          name: ledgit-db
+          property: host
+      - key: DATABASE_URL
+        fromDatabase:
+          name: ledgit-db
+          property: connectionString
+      - key: RAILS_MAX_THREADS
+        value: 5
+      - key: PORT
+        value: 10000
+      - key: RAILS_LOG_LEVEL
+        value: info
+      # Note: Set RAILS_HOST manually to your Render service URL (e.g., ledgit.onrender.com)
+      # - key: RAILS_HOST
+      #   value: your-app-name.onrender.com
+
+databases:
+  - name: ledgit-db
+    databaseName: ledgit_production
+    user: ledgit_user
+    plan: starter
+

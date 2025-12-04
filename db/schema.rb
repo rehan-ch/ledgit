@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2025_12_02_120701) do
+ActiveRecord::Schema[8.1].define(version: 2025_12_03_202916) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -19,12 +19,14 @@ ActiveRecord::Schema[8.1].define(version: 2025_12_02_120701) do
     t.datetime "created_at", null: false
     t.date "date", null: false
     t.text "description"
+    t.bigint "recipient_user_id"
     t.decimal "running_balance", precision: 12, scale: 2, default: "0.0"
     t.string "transaction_type", null: false
     t.datetime "updated_at", null: false
     t.bigint "user_id", null: false
     t.index ["date", "transaction_type"], name: "index_transactions_on_date_and_transaction_type"
     t.index ["date"], name: "index_transactions_on_date"
+    t.index ["recipient_user_id"], name: "index_transactions_on_recipient_user_id"
     t.index ["transaction_type"], name: "index_transactions_on_transaction_type"
     t.index ["user_id"], name: "index_transactions_on_user_id"
   end
@@ -44,4 +46,5 @@ ActiveRecord::Schema[8.1].define(version: 2025_12_02_120701) do
   end
 
   add_foreign_key "transactions", "users"
+  add_foreign_key "transactions", "users", column: "recipient_user_id"
 end

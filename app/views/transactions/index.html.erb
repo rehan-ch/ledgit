@@ -96,7 +96,8 @@
           ['Income', 'income'],
           ['Expense', 'expense'],
           ['Loan Taken', 'loan_taken'],
-          ['Loan Returned', 'loan_returned']
+          ['Loan Returned', 'loan_returned'],
+          ['Transfer', 'transfer']
         ], params[:type]), {}, { class: "w-full rounded-md border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-white shadow-sm focus:border-blue-500 focus:ring-blue-500" } %>
       </div>
       <div>
@@ -142,7 +143,14 @@
                 <td class="px-6 py-4 whitespace-nowrap text-sm font-medium <%= transaction_amount_class(transaction.transaction_type) %>">
                   <%= transaction_amount_sign(transaction.transaction_type) %><%= currency(transaction.amount) %>
                 </td>
-                <td class="px-6 py-4 text-sm text-gray-500 dark:text-gray-400"><%= transaction.description %></td>
+                <td class="px-6 py-4 text-sm text-gray-500 dark:text-gray-400">
+                  <%= transaction.description %>
+                  <% if transaction.transaction_type == 'transfer' && transaction.recipient_user %>
+                    <span class="text-xs text-purple-600 dark:text-purple-400 ml-2">
+                      → <%= transaction.recipient_user.name %>
+                    </span>
+                  <% end %>
+                </td>
                 <% if current_user.admin? && admin_mode? %>
                   <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500 dark:text-gray-400">
                     <%= link_to transaction.user.name, dashboard_path(user_id: transaction.user.id), class: "text-blue-600 dark:text-blue-400 hover:underline" %>

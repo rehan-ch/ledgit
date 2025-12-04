@@ -49,6 +49,16 @@
               <p class="text-sm text-gray-500 dark:text-gray-400"><%= @transaction.user.email %></p>
             </div>
           <% end %>
+
+          <% if @transaction.transaction_type == 'transfer' && @transaction.recipient_user %>
+            <div>
+              <label class="block text-sm font-medium text-gray-500 dark:text-gray-400 mb-1">Recipient</label>
+              <p class="text-lg font-semibold text-purple-600 dark:text-purple-400">
+                <%= link_to @transaction.recipient_user.name, dashboard_path(user_id: @transaction.recipient_user.id), class: "hover:underline" %>
+              </p>
+              <p class="text-sm text-gray-500 dark:text-gray-400"><%= @transaction.recipient_user.email %></p>
+            </div>
+          <% end %>
         </div>
 
         <!-- Right Column -->

@@ -9,7 +9,11 @@ class ReportsController < ApplicationController
       @total_loan_taken = Transaction.loan_taken.sum(:amount)
       @total_loan_returned = Transaction.loan_returned.sum(:amount)
       @net_loan = @total_loan_taken - @total_loan_returned
-      @current_holding = @total_income - @total_expense - @net_loan
+      # Current holding = sum of all users' last transaction balances (includes transfers)
+      @current_holding = User.all.sum do |u|
+        last_t = u.transactions.order(date: :desc, id: :desc).first
+        last_t ? last_t.running_balance : 0.0
+      end
       
       # Monthly breakdown
       @year = params[:year] || Date.today.year
@@ -68,7 +72,9 @@ class ReportsController < ApplicationController
       @total_loan_taken = user.transactions.loan_taken.sum(:amount)
       @total_loan_returned = user.transactions.loan_returned.sum(:amount)
       @net_loan = @total_loan_taken - @total_loan_returned
-      @current_holding = @total_income - @total_expense - @net_loan
+      # Current holding = last transaction's running balance (includes all transactions including transfers)
+      last_transaction = user.transactions.order(date: :desc, id: :desc).first
+      @current_holding = last_transaction ? last_transaction.running_balance : 0.0
       
       # Monthly breakdown
       @year = params[:year] || Date.today.year

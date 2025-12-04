@@ -31,7 +31,10 @@ class TransactionsController < ApplicationController
     @total_loan_taken = @filtered_transactions.loan_taken.sum(:amount)
     @total_loan_returned = @filtered_transactions.loan_returned.sum(:amount)
     @net_loan = @total_loan_taken - @total_loan_returned
-    @current_holding = @total_income - @total_expense - @net_loan
+    # Current holding = last transaction's running balance (includes all transactions including transfers)
+    # For filtered view, use the last transaction's balance from the filtered set
+    last_transaction = @filtered_transactions.order(date: :desc, id: :desc).first
+    @current_holding = last_transaction ? last_transaction.running_balance : (@total_income - @total_expense - @net_loan)
     @total_count = @filtered_transactions.count
     
     # Pagination
@@ -48,9 +51,11 @@ class TransactionsController < ApplicationController
     if current_user.admin? && admin_mode?
       @transaction = Transaction.new(date: Date.today)
       @users = User.order(:name)
+      @recipient_users = User.order(:name)
     else
       @transaction = current_user.transactions.build(date: Date.today)
       @users = [current_user]
+      @recipient_users = User.where.not(id: current_user.id).order(:name)
     end
   end
 
@@ -62,13 +67,52 @@ class TransactionsController < ApplicationController
       user = current_user
     end
     
-    @transaction = user.transactions.build(transaction_params.except(:user_id))
-    
-    if @transaction.save
-      redirect_to transactions_path, notice: 'Transaction was successfully created.'
+    # Handle transfer transactions specially - create two transactions
+    if transaction_params[:transaction_type] == 'transfer'
+      recipient = User.find(transaction_params[:recipient_user_id])
+      
+      # Create sender transaction (debit)
+      sender_transaction = user.transactions.build(
+        date: transaction_params[:date],
+        transaction_type: 'transfer',
+        amount: transaction_params[:amount],
+        description: "Transfer to #{recipient.name}: #{transaction_params[:description]}",
+        recipient_user: recipient
+      )
+      
+      # Create receiver transaction (transfer that increases balance)
+      # Set recipient_user_id to receiver's own ID to mark it as incoming transfer
+      receiver_transaction = recipient.transactions.build(
+        date: transaction_params[:date],
+        transaction_type: 'transfer',
+        amount: transaction_params[:amount],
+        description: "Transfer from #{user.name}: #{transaction_params[:description]}",
+        recipient_user: recipient  # Set to recipient's own ID to mark as incoming (recipient_user_id == user_id)
+      )
+      
+      Transaction.transaction do
+        if sender_transaction.save && receiver_transaction.save
+          # Recalculate balances for both users after transfer
+          Transaction.recalculate_all_balances!
+          redirect_to transactions_path, notice: 'Transfer was successfully created.'
+        else
+          @transaction = sender_transaction
+          @users = current_user.admin? && admin_mode? ? User.order(:name) : [current_user]
+          @recipient_users = User.where.not(id: user.id).order(:name)
+          @errors = sender_transaction.errors.full_messages + receiver_transaction.errors.full_messages
+          render :new, status: :unprocessable_entity
+        end
+      end
     else
-      @users = current_user.admin? && admin_mode? ? User.order(:name) : [current_user]
-      render :new, status: :unprocessable_entity
+      @transaction = user.transactions.build(transaction_params.except(:user_id))
+      
+      if @transaction.save
+        redirect_to transactions_path, notice: 'Transaction was successfully created.'
+      else
+        @users = current_user.admin? && admin_mode? ? User.order(:name) : [current_user]
+        @recipient_users = User.where.not(id: user.id).order(:name) if transaction_params[:transaction_type] == 'transfer'
+        render :new, status: :unprocessable_entity
+      end
     end
   end
 
@@ -76,8 +120,10 @@ class TransactionsController < ApplicationController
     # In admin mode, can edit any transaction. In user mode, only own.
     if current_user.admin? && admin_mode?
       @users = User.order(:name)
+      @recipient_users = User.order(:name)
     else
       @users = [@transaction.user]
+      @recipient_users = User.where.not(id: @transaction.user_id).order(:name)
     end
   end
 
@@ -194,6 +240,7 @@ class TransactionsController < ApplicationController
   def transaction_params
     permitted_params = [:date, :transaction_type, :amount, :description]
     permitted_params << :user_id if current_user.admin? && admin_mode?
+    permitted_params << :recipient_user_id if params[:transaction][:transaction_type] == 'transfer'
     params.require(:transaction).permit(permitted_params)
   end
 end

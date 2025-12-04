@@ -22,6 +22,8 @@ module ApplicationHelper
       'bg-orange-100 text-orange-800 dark:bg-orange-900 dark:text-orange-200'
     when 'loan_returned'
       'bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-200'
+    when 'transfer'
+      'bg-purple-100 text-purple-800 dark:bg-purple-900 dark:text-purple-200'
     else
       'bg-gray-100 text-gray-800 dark:bg-gray-900 dark:text-gray-200'
     end
@@ -37,6 +39,8 @@ module ApplicationHelper
       'text-orange-600 dark:text-orange-400'
     when 'loan_returned'
       'text-blue-600 dark:text-blue-400'
+    when 'transfer'
+      'text-purple-600 dark:text-purple-400'
     else
       'text-gray-600 dark:text-gray-400'
     end
@@ -46,7 +50,7 @@ module ApplicationHelper
     case type
     when 'income', 'loan_taken'
       '+'
-    when 'expense', 'loan_returned'
+    when 'expense', 'loan_returned', 'transfer'
       '-'
     else
       ''

@@ -1,15 +1,20 @@
 class Transaction < ApplicationRecord
   belongs_to :user
+  belongs_to :recipient_user, class_name: 'User', optional: true
   
   validates :date, presence: true
-  validates :transaction_type, presence: true, inclusion: { in: %w[income expense loan_taken loan_returned] }
+  validates :transaction_type, presence: true, inclusion: { in: %w[income expense loan_taken loan_returned transfer] }
   validates :amount, presence: true, numericality: { greater_than: 0 }
   validates :running_balance, presence: true
+  # For transfers: recipient_user_id is required and must be different from user_id for sender
+  # For receiver transfers, recipient_user_id points back to sender
+  validate :recipient_validation_for_transfer, if: -> { transaction_type == 'transfer' }
   
   scope :income, -> { where(transaction_type: 'income') }
   scope :expense, -> { where(transaction_type: 'expense') }
   scope :loan_taken, -> { where(transaction_type: 'loan_taken') }
   scope :loan_returned, -> { where(transaction_type: 'loan_returned') }
+  scope :transfer, -> { where(transaction_type: 'transfer') }
   scope :by_date_range, ->(start_date, end_date) { where(date: start_date..end_date) }
   scope :recent, -> { order(date: :desc, created_at: :desc) }
   
@@ -17,6 +22,7 @@ class Transaction < ApplicationRecord
   before_validation :calculate_running_balance, on: :create
   
   # Calculate running balance based on previous transactions
+  # Public to allow recalculation from services (e.g., ExcelImportService)
   def calculate_running_balance
     return if date.blank? || amount.blank?
     
@@ -41,9 +47,27 @@ class Transaction < ApplicationRecord
                              previous_balance + amount  # Loan taken increases your balance
                            when 'loan_returned'
                              previous_balance - amount   # Loan returned decreases your balance
+                           when 'transfer'
+                             # For transfers: recipient_user_id indicates who the money is going TO
+                             # If this user's ID matches recipient_user_id, they are receiving (increase)
+                             # Otherwise, this user is sending (decrease)
+                             if recipient_user_id == transaction_user_id
+                               previous_balance + amount  # Receiving transfer increases balance
+                             else
+                               previous_balance - amount  # Sending transfer decreases balance
+                             end
                            else
                              previous_balance
                            end
+  end
+  
+  private
+  
+  def recipient_validation_for_transfer
+    if recipient_user_id.blank?
+      errors.add(:recipient_user_id, "is required for transfers")
+    end
+    # Note: recipient_user_id can equal user_id for receiver transactions (incoming transfers)
   end
   
   # Recalculate all running balances (for data integrity)

@@ -24,8 +24,14 @@
           ['Income', 'income'],
           ['Expense', 'expense'],
           ['Loan Taken', 'loan_taken'],
-          ['Loan Returned', 'loan_returned']
-        ], @transaction.transaction_type), {}, { class: "w-full rounded-md border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-white shadow-sm focus:border-blue-500 focus:ring-blue-500" } %>
+          ['Loan Returned', 'loan_returned'],
+          ['Transfer', 'transfer']
+        ], @transaction.transaction_type), {}, { class: "w-full rounded-md border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-white shadow-sm focus:border-blue-500 focus:ring-blue-500", id: "transaction_type_select", onchange: "toggleRecipientField()" } %>
+      </div>
+
+      <div id="recipient_field" style="display: <%= @transaction.transaction_type == 'transfer' ? 'block' : 'none' %>;">
+        <%= f.label :recipient_user_id, "Transfer To", class: "block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2" %>
+        <%= f.select :recipient_user_id, options_from_collection_for_select(@recipient_users || [], :id, :name, @transaction.recipient_user_id), { prompt: "Select recipient" }, { class: "w-full rounded-md border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-white shadow-sm focus:border-blue-500 focus:ring-blue-500" } %>
       </div>
 
       <div>
@@ -52,3 +58,20 @@
     <% end %>
   </div>
 </div>
+
+<script>
+  function toggleRecipientField() {
+    const typeSelect = document.getElementById('transaction_type_select');
+    const recipientField = document.getElementById('recipient_field');
+    if (typeSelect.value === 'transfer') {
+      recipientField.style.display = 'block';
+    } else {
+      recipientField.style.display = 'none';
+    }
+  }
+  
+  // Initialize on page load
+  document.addEventListener('DOMContentLoaded', function() {
+    toggleRecipientField();
+  });
+</script>
