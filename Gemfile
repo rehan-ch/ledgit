@@ -42,7 +42,7 @@ gem "kaminari", "~> 1.2"
 gem "date", "~> 3.3"
 
 # TailwindCSS
-gem "tailwindcss-rails", "~> 2.0"
+gem "tailwindcss-rails", "~> 4.4"
 
 # Windows does not include zoneinfo files, so bundle the tzinfo-data gem
 gem "tzinfo-data", platforms: %i[ windows jruby ]
