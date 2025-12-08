@@ -28,7 +28,7 @@ gem "groupdate", "~> 6.0"
 gem "csv", "~> 3.3"
 
 # Excel parsing
-gem "roo", "~> 2.10"
+gem "roo", "~> 3.0"
 gem "rubyXL", "~> 3.4"
 
 # PDF generation
