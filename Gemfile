@@ -39,7 +39,7 @@ gem "prawn-table", "~> 0.2"
 gem "kaminari", "~> 1.2"
 
 # Date/Time helpers
-gem "date", "~> 3.3"
+gem "date", "~> 3.5"
 
 # TailwindCSS
 gem "tailwindcss-rails", "~> 2.0"

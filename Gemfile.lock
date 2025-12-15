@@ -113,7 +113,7 @@ GEM
     connection_pool (2.5.5)
     crass (1.0.6)
     csv (3.3.5)
-    date (3.5.0)
+    date (3.5.1)
     debug (1.11.0)
       irb (~> 1.10)
       reline (>= 0.3.8)
@@ -459,7 +459,7 @@ DEPENDENCIES
   capybara
   chartkick (~> 5.0)
   csv (~> 3.3)
-  date (~> 3.3)
+  date (~> 3.5)
   debug
   devise (~> 4.9)
   groupdate (~> 6.0)
